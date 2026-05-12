@@ -28,11 +28,12 @@ Route::middleware(['auth'])->group(function () {
     
     // Halaman Dashboard
     Route::get('/admin/dashboard', function () {
+        
         $menus = \App\Models\Menu::all();
         $anggarans = \App\Models\Anggaran::all();
         return view('admin.dashboard', compact('menus', 'anggarans'));
     })->name('admin.dashboard');
-
+    Route::put('/menu/{id}', [MenuController::class, 'update'])->name('menu.update');
     // CRUD Menu
     Route::post('/admin/menu/store', [MenuController::class, 'store'])->name('menu.store');
     Route::delete('/admin/menu/delete/{id}', [MenuController::class, 'destroy'])->name('menu.destroy');

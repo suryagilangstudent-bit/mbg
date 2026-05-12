@@ -9,10 +9,17 @@ class Anggaran extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['menu_id', 'harga_per_porsi', 'jumlah_siswa', 'total_biaya'];
+    // Pastikan SEMUA kolom baru ini terdaftar di sini!
+    protected $fillable = [
+        'tanggal',
+        'menu_id',
+        'jumlah_siswa',
+        'total_harga',
+        'sumber_dana',
+    ];
 
     public function menu()
     {
-        return $this->belongsTo(Menu::class);
+        return $this->belongsTo(Menu::class, 'menu_id');
     }
 }
