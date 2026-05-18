@@ -3,346 +3,243 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin - SMPN 1 Sumenep</title>
+    <title>Dashboard Admin - MBG Monitoring</title>
+    <!-- Bootstrap & Icons CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
-        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .navbar { background: linear-gradient(90deg, #0d6efd 0%, #0049b8 100%) !important; }
-        .card { border: none; border-radius: 15px; transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); }
-        .table-container { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
-        .btn-add { border-radius: 10px; padding: 8px 20px; font-weight: 600; }
+        body { 
+            background-color: #f8f9fa; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
         
-        /* Badge Nutrisi */
-        .badge-nutrisi { font-weight: 600; padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; display: inline-block; }
-        .badge-kalori { background-color: #e3f2fd; color: #0d6efd; }
-        .badge-protein { background-color: #e8f5e9; color: #2e7d32; }
-        .badge-karbo { background-color: #fff8e1; color: #f57f17; }
-        .badge-lemak { background-color: #ffebee; color: #c62828; }
+        /* Kustomisasi Struktur Sidebar Kiri */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            color: #94a3b8;
+            transition: all 0.3s;
+            position: fixed;
+            width: 260px;
+            z-index: 100;
+        }
+        .sidebar .brand-section {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar .nav-link {
+            color: #94a3b8;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(13, 110, 253, 0.15);
+            border-left-color: #0d6efd;
+        }
+        .sidebar .nav-link i {
+            font-size: 1.1rem;
+            width: 25px;
+        }
+
+        /* Konten Utama (Bergeser ke kanan memberikan ruang untuk sidebar) */
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        /* Topbar Navigasi Atas */
+        .topbar {
+            background-color: #fff;
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+
+        /* Card Statistik Ringkas */
+        .stat-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Responsif untuk Layar Handphone (Sidebar tersembunyi otomatis) */
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -260px;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+            .main-content.active {
+                margin-left: 260px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm sticky-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#">
-                <i class="bi bi-shield-check me-2"></i>Admin MBG Sumenep
-            </a>
-            
-            <form action="{{ route('logout') }}" method="POST" class="ms-auto">
-                @csrf
-                <button type="submit" class="btn btn-light btn-sm text-primary fw-bold px-3 shadow-sm">
-                    <i class="bi bi-box-arrow-right me-1"></i> Keluar
-                </button>
-            </form>
+    <!-- SIDEBAR UTAMA -->
+    <div class="sidebar" id="sidebar">
+        <div class="brand-section d-flex align-items-center">
+            <i class="bi bi-shield-check text-primary fs-3 me-2"></i>
+            <div>
+                <h6 class="text-white mb-0 fw-bold">MBG Monitoring</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">SMPN 1 Sumenep</small>
+            </div>
         </div>
-    </nav>
+        
+        <div class="py-4">
+            <small class="text-uppercase text-muted px-4 d-block mb-2 fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Menu Utama</small>
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="dashboard">
+                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                </a>
+                <a class="nav-link" href="menu">
+                    <i class="bi bi-egg-fried me-2"></i> Kelola Menu Makanan
+                </a>
+                <a class="nav-link " href="anggaran">
+                    <i class="bi bi-wallet2 me-2"></i> Kelola Anggaran
+                </a>
+            </nav>
 
-    <div class="container my-5">
+            <small class="text-uppercase text-muted px-4 d-block mt-4 mb-2 fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Pengaturan Akun</small>
+            <nav class="nav flex-column">
+                <a class="nav-link text-danger" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                    <i class="bi bi-box-arrow-left me-2"></i> Keluar / Logout
+                </a>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                    @csrf
+                </form>
+            </nav>
+        </div>
+    </div>
+
+    <!-- KONTEN UTAMA (SEBELAH KANAN SIDEBAR) -->
+    <div class="main-content" id="main-content">
+        
+        <!-- TOPBAR NAVIGASI ATAS -->
+        <div class="topbar d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center">
+                <!-- Tombol Hamburger Menu (Hanya muncul di HP) -->
+                <button class="btn btn-light d-md-none me-3 border shadow-sm" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h5 class="mb-0 fw-bold text-dark">Selamat Datang, Admin</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill d-none d-sm-inline">
+                    <i class="bi bi-calendar3 me-1"></i> {{ date('d M Y') }}
+                </span>
+            </div>
+        </div>
+
+        <!-- NOTIFIKASI SUKSES / ALERTS -->
         @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                <div>{{ session('success') }}</div>
             </div>
         @endif
 
-        <div class="row g-4">
-            <div class="col-12 mb-2">
-                <h3 class="fw-bold text-dark">Selamat Datang, Admin! 👋</h3>
-                <p class="text-secondary">Kelola data menu dan anggaran Makan Bergizi Gratis hari ini.</p>
-            </div>
-
-            <div class="col-12">
-                <div class="table-container shadow-sm">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-egg-fried me-2"></i>Daftar Menu Makanan</h5>
-                        <button class="btn btn-primary btn-add shadow-sm" data-bs-toggle="modal" data-bs-target="#modalMenu">
-                            <i class="bi bi-plus-lg me-1"></i> Tambah Menu
-                        </button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="py-3">No</th>
-                                    <th class="py-3">Nama Menu</th>
-                                    <th class="py-3 text-center">Kandungan Nutrisi</th>
-                                    <th class="py-3 text-center">Harga Porsi</th>
-                                    <th class="py-3 text-center">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($menus as $index => $m)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td class="fw-bold text-dark">{{ $m->nama_menu }}</td>
-                                    <td class="text-center">
-                                        <div class="d-flex flex-wrap gap-1 justify-content-center">
-                                            <span class="badge-nutrisi badge-kalori">{{ $m->kalori }} kkal</span>
-                                            <span class="badge-nutrisi badge-protein">{{ $m->protein ?? '0' }}g Prot</span>
-                                            <span class="badge-nutrisi badge-karbo">{{ $m->karbohidrat ?? '0' }}g Karbo</span>
-                                            <span class="badge-nutrisi badge-lemak">{{ $m->lemak ?? '0' }}g Lemak</span>
-                                        </div>
-                                    </td>
-                                    <td class="text-center fw-bold text-success">
-                                        Rp {{ number_format($m->harga ?? 0, 0, ',', '.') }}
-                                    </td>
-                                    <td class="text-center">
-                                        <button class="btn btn-sm btn-outline-warning me-1" data-bs-toggle="modal" data-bs-target="#modalEditMenu{{ $m->id }}">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </button>
-                                        
-                                        <form action="{{ route('menu.destroy', $m->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus menu ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-
-                                        <div class="modal fade" id="modalEditMenu{{ $m->id }}" tabindex="-1" aria-hidden="true">
-                                            <div class="modal-dialog modal-dialog-centered">
-                                                <div class="modal-content border-0 shadow text-start">
-                                                    <form action="{{ route('menu.update', $m->id) }}" method="POST">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <div class="modal-header bg-warning text-dark border-0">
-                                                            <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Menu</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                        </div>
-                                                        <div class="modal-body p-4">
-                                                            <div class="mb-3">
-                                                                <label class="form-label fw-semibold">Nama Menu</label>
-                                                                <input type="text" name="nama_menu" class="form-control" value="{{ $m->nama_menu }}" required>
-                                                            </div>
-                                                            
-                                                            <div class="row mb-3">
-                                                                <div class="col-3">
-                                                                    <label class="form-label text-xs fw-semibold">Kalori (kkal)</label>
-                                                                    <input type="number" name="kalori" class="form-control px-2" value="{{ $m->kalori }}" required>
-                                                                </div>
-                                                                <div class="col-3">
-                                                                    <label class="form-label text-xs fw-semibold">Protein (g)</label>
-                                                                    <input type="number" step="0.1" name="protein" class="form-control px-2" value="{{ $m->protein ?? '0' }}" required>
-                                                                </div>
-                                                                <div class="col-3">
-                                                                    <label class="form-label text-xs fw-semibold">Karbo (g)</label>
-                                                                    <input type="number" step="0.1" name="karbohidrat" class="form-control px-2" value="{{ $m->karbohidrat ?? '0' }}" required>
-                                                                </div>
-                                                                <div class="col-3">
-                                                                    <label class="form-label text-xs fw-semibold">Lemak (g)</label>
-                                                                    <input type="number" step="0.1" name="lemak" class="form-control px-2" value="{{ $m->lemak ?? '0' }}" required>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="mb-3">
-                                                                <label class="form-label fw-semibold">Harga Porsi (Rp)</label>
-                                                                <input type="number" name="harga" class="form-control" value="{{ $m->harga ?? 0 }}" min="0" required>
-                                                            </div>
-                                                        </div>
-                                                        <div class="modal-footer border-0 p-4 pt-0">
-                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                            <button type="submit" class="btn btn-warning fw-bold shadow-sm">Simpan Perubahan</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr><td colspan="5" class="text-center py-4 text-muted">Belum ada data menu tersedia.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+        <!-- SEKSI RINGKASAN STATISTIK (WIDGETS) -->
+        <div class="row g-4 mb-4">
+            <!-- Widget 1: Total Menu makanan -->
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card stat-card bg-white p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted d-block mb-1 fw-medium" style="font-size: 0.9rem;">Total Menu Aktif</span>
+                            <h2 class="fw-bold mb-0 text-dark">{{ $menus->count() ?? 0 }}</h2>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+                            <i class="bi bi-egg-fried fs-3"></i>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-12 mt-4">
-                <div class="table-container shadow-sm border-top border-success border-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h5 class="fw-bold mb-0 text-success"><i class="bi bi-wallet2 me-2"></i>Laporan Pembelanjaan Anggaran</h5>
-                        <button class="btn btn-success btn-add shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAnggaran">
-                            <i class="bi bi-plus-lg me-1"></i> Input Anggaran Baru
-                        </button>
+            <!-- Widget 2: Total Pengeluaran Anggaran -->
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card stat-card bg-white p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted d-block mb-1 fw-medium" style="font-size: 0.9rem;">Total Anggaran Terpakai</span>
+                            <h2 class="fw-bold mb-0 text-success" style="font-size: 1.7rem;">
+                                Rp {{ number_format($anggarans->sum('total_harga') ?? 0, 0, ',', '.') }}
+                            </h2>
+                        </div>
+                        <div class="bg-success bg-opacity-10 text-success rounded-3 p-3">
+                            <i class="bi bi-cash-stack fs-3"></i>
+                        </div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>No</th>
-                                    <th>Tanggal</th>
-                                    <th>Menu Terpilih</th>
-                                    <th class="text-center">Jumlah Siswa</th>
-                                    <th class="text-end">Total Harga</th>
-                                    <th>Sumber Dana</th>
-                                    <th class="text-center">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($anggarans as $index => $a)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ \Carbon\Carbon::parse($a->tanggal)->format('d M Y') }}</td>
-                                    <td class="fw-bold text-dark">
-                                        {{ $a->menu->nama_menu ?? 'Menu Terhapus' }}
-                                    </td>
-                                    <td class="text-center">{{ number_format($a->jumlah_siswa) }} Anak</td>
-                                    <td class="text-end fw-bold text-success">
-                                        Rp {{ number_format($a->total_harga, 0, ',', '.') }}
-                                    </td>
-                                    <td><span class="badge bg-secondary">{{ $a->sumber_dana }}</span></td>
-                                    <td class="text-center">
-                                        <form action="{{ route('anggaran.destroy', $a->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus laporan anggaran ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr><td colspan="7" class="text-center py-4 text-muted">Data pembelanjaan anggaran masih kosong.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                </div>
+            </div>
+
+            <!-- Widget 3: Kuota Penerima Porsi Siswa -->
+            <div class="col-12 col-sm-6 col-xl-4">
+                <div class="card stat-card bg-white p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted d-block mb-1 fw-medium" style="font-size: 0.9rem;">Total Porsi Terdistribusi</span>
+                            <h2 class="fw-bold mb-0 text-warning">
+                                {{ number_format($anggarans->sum('jumlah_siswa') ?? 0, 0, ',', '.') }} <span style="font-size: 1rem; font-weight: normal;" class="text-muted">Porsi</span>
+                            </h2>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3">
+                            <i class="bi bi-people fs-3"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="modal fade" id="modalMenu" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
-                <form action="{{ route('menu.store') }}" method="POST">
-                    @csrf
-                    <div class="modal-header bg-primary text-white border-0">
-                        <h5 class="modal-title fw-bold">Tambah Menu Baru</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body p-4">
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Nama Menu</label>
-                            <input type="text" name="nama_menu" class="form-control" placeholder="Contoh: Nasi Kuning Sehat" required>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-3">
-                                <label class="form-label text-xs fw-semibold">Kalori (kkal)</label>
-                                <input type="number" name="kalori" class="form-control px-2" placeholder="450" required>
-                            </div>
-                            <div class="col-3">
-                                <label class="form-label text-xs fw-semibold">Protein (g)</label>
-                                <input type="number" step="0.1" name="protein" class="form-control px-2" placeholder="12.5" required>
-                            </div>
-                            <div class="col-3">
-                                <label class="form-label text-xs fw-semibold">Karbo (g)</label>
-                                <input type="number" step="0.1" name="karbohidrat" class="form-control px-2" placeholder="45.0" required>
-                            </div>
-                            <div class="col-3">
-                                <label class="form-label text-xs fw-semibold">Lemak (g)</label>
-                                <input type="number" step="0.1" name="lemak" class="form-control px-2" placeholder="10.0" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Harga Porsi (Rp)</label>
-                            <input type="number" name="harga" class="form-control" placeholder="Contoh: 15000" min="0" required>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-0 p-4 pt-0">
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">Simpan Data</button>
-                    </div>
-                </form>
+        <!-- SEKSI BLOK AREA AKTIVITAS MONITORING -->
+        <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+            <div class="card-header bg-white border-bottom py-3" style="border-top-left-radius: 15px; border-top-right-radius: 15px;">
+                <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-activity text-primary me-2"></i>Aktivitas Ringkasan Program</h6>
+            </div>
+            <div class="card-body p-4">
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                    <h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle-fill text-primary me-2"></i>Panduan Cepat Admin:</h6>
+                    <ul class="text-secondary mb-0 ps-3" style="font-size: 0.9rem; line-height: 1.6;">
+                        <li>Untuk memperbarui atau menambah variasi menu harian sekolah, masuk ke halaman <strong>Kelola Menu Makanan</strong>.</li>
+                        <li>Untuk mencatat laporan transaksi dana bulanan, kuota porsi, atau merubah sumber dana penunjang, silakan menuju halaman <strong>Kelola Anggaran</strong>.</li>
+                        <li>Sistem ini mendukung transparansi penuh, seluruh perubahan data di panel admin ini akan langsung memengaruhi bagan informasi pada halaman utama publik secara <em>real-time</em>.</li>
+                    </ul>
+                </div>
             </div>
         </div>
+
     </div>
 
-    <div class="modal fade" id="modalAnggaran" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
-                <form action="{{ route('anggaran.store') }}" method="POST">
-                    @csrf
-                    <div class="modal-header bg-success text-white border-0">
-                        <h5 class="modal-title fw-bold">Tambah Laporan Anggaran</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body p-4">
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Tanggal Transaksi</label>
-                            <input type="date" name="tanggal" class="form-control" value="{{ date('Y-m-d') }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Pilih Menu Makanan</label>
-                            <select name="menu_id" id="menuSelect" class="form-select" required>
-                                <option value="" disabled selected>-- Pilih Menu --</option>
-                                @foreach($menus as $m)
-                                    <option value="{{ $m->id }}" data-harga="{{ $m->harga }}">{{ $m->nama_menu }} (Rp {{ number_format($m->harga, 0, ',', '.') }}/porsi)</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-md-6 mb-3 mb-md-0">
-                                <label class="form-label fw-semibold">Jumlah Siswa</label>
-                                <input type="number" name="jumlah_siswa" id="jumlahSiswa" class="form-control" placeholder="Contoh: 350" min="1" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-semibold">Total Harga Estimasi</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light fw-bold text-success">Rp</span>
-                                    <input type="text" id="totalHargaTampil" class="form-control fw-bold text-success bg-light" readonly placeholder="0">
-                                </div>
-                                <input type="hidden" name="total_harga" id="totalHargaAsli">
-                            </div>
-                        </div>
-
-                        <div class="mb-0">
-                            <label class="form-label fw-semibold">Sumber Dana</label>
-                            <select name="sumber_dana" class="form-select" required>
-                                <option value="BOS">Dana BOS</option>
-                                <option value="Pusat">Pemerintah Pusat</option>
-                                <option value="Lainnya">Sumbangan/Lainnya</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-0 p-4 pt-0">
-                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm">Simpan Anggaran</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const menuSelect = document.getElementById('menuSelect');
-        const jumlahSiswa = document.getElementById('jumlahSiswa');
-        const totalHargaTampil = document.getElementById('totalHargaTampil');
-        const totalHargaAsli = document.getElementById('totalHargaAsli');
-
-        function hitungTotal() {
-            const selectedOption = menuSelect.options[menuSelect.selectedIndex];
-            const harga = selectedOption ? parseFloat(selectedOption.getAttribute('data-harga')) : 0;
-            const jumlah = parseFloat(jumlahSiswa.value) || 0;
-            
-            const total = harga * jumlah;
-
-            // Format ke Rupiah di UI
-            totalHargaTampil.value = total.toLocaleString('id-ID');
-            // Nilai asli angka bersih disimpan ke input hidden untuk dikirim ke DB
-            totalHargaAsli.value = total;
-        }
-
-        menuSelect.addEventListener('change', hitungTotal);
-        jumlahSiswa.addEventListener('input', hitungTotal);
-    </script>
-
+    <!-- SCRIPT UTAMA UNTUK MENANGGULANGI SHIFT SIDEBAR DI HP -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function () {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('main-content').classList.toggle('active');
+        });
+    </script>
 </body>
 </html>

@@ -2,57 +2,60 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Menu; // Pastikan Model Menu sudah ada
+use App\Models\Menu; // Pastikan Model Menu sudah dibuat
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
 {
-    // Fungsi untuk menampilkan dashboard (Opsional, jika ingin memanggil data lewat Controller)
-    public function index() {
-    $menus = Menu::all();
-    // Menggunakan with('menu') agar data menu pembeli anggaran ikut terbawa
-    $anggarans = Anggaran::with('menu')->latest()->get(); 
+    // 1. Tampilkan Halaman Kelola Menu
+    public function index()
+    {
+        // Mengambil semua data menu dari database
+        $menus = Menu::all();
+        return view('admin.menu', compact('menus'));
+    }
 
-    return view('welcome', compact('menus', 'anggarans'));
-}
+    // 2. Simpan Data Menu Baru
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nama_menu' => 'required|string|max:255',
+            'kalori' => 'required|numeric',
+            'protein' => 'required|numeric',
+            'karbohidrat' => 'required|numeric',
+            'lemak' => 'required|numeric',
+            'harga' => 'required|numeric',
+        ]);
 
-    // Fungsi untuk menyimpan data menu baru (Sudah ditambahkan Protein)
+        Menu::create($request->all());
 
-public function store(Request $request)
-{
-    // 1. Validasi Input dari Form
-    $request->validate([
-        'nama_menu'   => 'required|string|max:255',
-        'kalori'      => 'required|numeric|min:0',
-        'protein'     => 'required|numeric|min:0',
-        'karbohidrat' => 'required|numeric|min:0',
-        'lemak'       => 'required|numeric|min:0',
-        'harga'       => 'required|numeric|min:0',
-    ]);
+        return redirect()->route('menu.index')->with('success', 'Menu makanan baru berhasil ditambahkan!');
+    }
 
-    // 2. Simpan ke Database
-    Menu::create([
-        'nama_menu'   => $request->nama_menu,
-        'kalori'      => $request->kalori,
-        'protein'     => $request->protein,
-        'karbohidrat' => $request->karbohidrat,
-        'lemak'       => $request->lemak,
-        'harga'       => $request->harga,
-    ]);
+    // 3. Ubah / Update Data Menu
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'nama_menu' => 'required|string|max:255',
+            'kalori' => 'required|numeric',
+            'protein' => 'required|numeric',
+            'karbohidrat' => 'required|numeric',
+            'lemak' => 'required|numeric',
+            'harga' => 'required|numeric',
+        ]);
 
-    // 3. Kembali ke halaman dashboard dengan pesan sukses
-    return redirect()->back()->with('success', 'Menu baru berhasil ditambahkan!');
-}
+        $menu = Menu::findOrFail($id);
+        $menu->update($request->all());
 
-    // Fungsi untuk menghapus data menu
+        return redirect()->route('menu.index')->with('success', 'Data menu makanan berhasil diperbarui!');
+    }
+
+    // 4. Hapus Data Menu
     public function destroy($id)
     {
-        // Cari data berdasarkan ID, jika tidak ketemu langsung gagalkan (404)
         $menu = Menu::findOrFail($id);
-        
-        // Proses hapus
         $menu->delete();
 
-        return back()->with('success', 'Menu berhasil dihapus!');
+        return redirect()->route('menu.index')->with('success', 'Menu makanan berhasil dihapus dari sistem!');
     }
 }

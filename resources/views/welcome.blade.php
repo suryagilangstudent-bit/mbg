@@ -39,11 +39,7 @@
             <a class="navbar-brand fw-bold" href="#">
                 <i class="bi bi-shield-check me-2 text-primary"></i>MBG Monitoring
             </a>
-            <div class="ms-auto">
-                <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm px-3 rounded-pill">
-                    <i class="bi bi-person-lock me-1"></i> Login Admin
-                </a>
-            </div>
+            
         </div>
     </nav>
 

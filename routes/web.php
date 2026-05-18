@@ -41,4 +41,18 @@ Route::middleware(['auth'])->group(function () {
     // CRUD Anggaran
     Route::post('/admin/anggaran/store', [AnggaranController::class, 'store'])->name('anggaran.store');
     Route::delete('/admin/anggaran/delete/{id}', [AnggaranController::class, 'destroy'])->name('anggaran.destroy');
-});
+
+
+
+// Jalur Rute Kelola Menu
+Route::get('/admin/menu', [MenuController::class, 'index'])->name('menu.index');
+Route::post('/admin/menu', [MenuController::class, 'store'])->name('menu.store');
+Route::put('/admin/menu/{id}', [MenuController::class, 'update'])->name('menu.update');
+Route::delete('/admin/menu/{id}', [MenuController::class, 'destroy'])->name('menu.destroy');
+
+// Jalur Rute Kelola Anggaran
+Route::get('/admin/anggaran', [AnggaranController::class, 'index'])->name('anggaran.index');
+Route::post('/admin/anggaran', [AnggaranController::class, 'store'])->name('anggaran.store');
+Route::put('/admin/anggaran/{id}', [AnggaranController::class, 'update'])->name('anggaran.update');
+Route::delete('/admin/anggaran/{id}', [AnggaranController::class, 'destroy'])->name('anggaran.destroy');
+    });
